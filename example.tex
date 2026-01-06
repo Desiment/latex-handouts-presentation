@@ -1,0 +1,597 @@
+% ==============================================================================
+% DEMONSTRATION OF THE HANDOUTS-PRESENTATION CLASS
+% Example presentation on Random Graphs and Their Applications
+% ==============================================================================
+
+% This file demonstrates the usage of the 'handouts-presentation' document
+% class. Comments are placed throughout to explain key features and commands.
+% Search for the string '(des)' in this file to find explanatory notes.
+
+% IMPORTANT: To compile a document using this class, you need to:
+% 1. Ensure the .cls file is in the same directory or registered with LaTeX
+% 2. Enable shell escape when compiling:
+%
+%     pdflatex -shell-escape presentation.tex
+%
+% The class will automatically compile both slides and handouts!
+
+% Author: Des
+% Date: 2024
+
+% ==============================================================================
+% DOCUMENT CLASS SETUP
+% ==============================================================================
+
+% The 'slides' and 'handouts' options specify output filenames
+\documentclass[a4paper,slides=random-graphs-slides,handouts=random-graphs-handouts]{handouts-presentation}
+
+% ==============================================================================
+% MODE-SPECIFIC PACKAGES AND CONFIGURATIONS
+% ==============================================================================
+
+\mode<all>{
+    % Packages and commands available in BOTH slides and handouts
+    
+    \usepackage{amsmath, amssymb, amsthm}  % Mathematical typesetting
+    \usepackage{booktabs}                  % Better table formatting
+    \usepackage{siunitx}                   % SI units
+    \usepackage{tikz}                      % For diagrams
+    \usetikzlibrary{graphs, graphdrawing, quotes, positioning}
+    
+    % Common mathematical notations
+    \newcommand{\RR}{\mathbb{R}}
+    \newcommand{\EE}{\mathbb{E}}
+    \newcommand{\PP}{\mathbb{P}}
+    \newcommand{\GG}{\mathcal{G}}
+    
+}\mode<beamer>{
+    % Packages and commands available ONLY in slides (presentation mode)
+    \usepackage{hanging}% http://ctan.org/pkg/hanging
+
+    \usetheme{Warsaw}                      % Modern beamer theme
+    \usecolortheme{seahorse}               % Color theme
+    % Custom colors for graphs
+    \definecolor{vertexcolor}{RGB}{70, 130, 180}
+    \definecolor{edgecolor}{RGB}{139, 0, 0}
+	%\addtobeamertemplate{footnote}{\vspace{-14pt}}{\vspace{6pt}}
+	%\makeatletter
+    %\renewcommand*{\footnoterule}{\kern 6pt}
+	%\makeatother
+}\mode<article>{
+    % Packages and commands available ONLY in handouts (article mode)
+    
+    \usepackage{hyperref}                  % Clickable links in handouts
+    \hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue}
+    \usepackage{fancyvrb}                  % Better verbatim environment
+}%
+
+% ==============================================================================
+% META INFORMATION
+% ==============================================================================
+
+\title{Random Graphs: Theory and Applications}
+\author{Des}
+\institute[Math Dept]{Department of Mathematics \\ University of Example}
+\date[March 2024]{Mathematics Colloquium, March 2024}
+\begin{abstract}
+    Random graphs provide a powerful framework for modeling complex networks 
+    in computer science, sociology, and biology. This talk explores the 
+    fundamental models of random graphs (Erdős–Rényi and beyond), phase 
+    transitions, and their applications to real-world networks. We'll discuss 
+    connectivity thresholds, giant component formation, and how these concepts 
+    help us understand phenomena from internet connectivity to disease spread.
+\end{abstract}
+
+% ==============================================================================
+% DOCUMENT BODY
+% ==============================================================================
+\begin{document}
+
+% ==============================================================================
+% INTRODUCTION SECTION
+% ==============================================================================
+
+\semisection{Introduction and Motivation} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% A \semisection creates a section only in handouts - not in slides (des)
+% This is useful for providing additional context in the handout version
+
+\mode<article>{
+    \noindent Random graph theory began in 1959 with a seminal paper by 
+    Paul Erdős and Alfréd Rényi, who introduced what we now call the 
+    Erdős–Rényi model. Their work initiated the study of probabilistic 
+    methods in combinatorics and graph theory. Today, random graphs are 
+    essential tools for modeling complex networks, from social networks 
+    and the internet to biological systems and infrastructure networks.
+    
+    This presentation will cover the basic models, key properties, and 
+    important phase transitions in random graphs. We'll see how these 
+    theoretical concepts apply to real-world problems and discuss ongoing 
+    research directions. The handout provides additional details and 
+    references for further reading.
+}
+
+% ==============================================================================
+% FUNDAMENTAL MODELS SECTION
+% ==============================================================================
+
+\begin{slide}[title]{}
+  \maketitle
+\end{slide}
+
+\section{Fundamental Random Graph Models}
+\subsection{The Erdős–Rényi Models} % % % % % % % % % % % % % % % % % % % % %
+
+\begin{slide}[er-models]{shrink=35}{Two Equivalent Erdős–Rényi Models}
+    
+            \begin{block}{$G(n, p)$ Model}
+                \begin{itemize}
+                    \item Fixed vertex set: $V = \{1, \dots, n\}$
+                    \item Each edge exists independently with probability $p$
+                    \item Expected number of edges: $\binom{n}{2}p$
+                    \item Parameter: $p = p(n)$
+                \end{itemize}
+            \end{block}
+        
+            \begin{block}{$G(n, m)$ Model}
+                \begin{itemize}
+                    \item Fixed vertex set: $V = \{1, \dots, n\}$
+                    \item Choose $m$ edges uniformly at random
+                    \item Total graphs: $\binom{\binom{n}{2}}{m}$
+                    \item Parameter: $m = m(n)$
+                \end{itemize}
+            \end{block}
+    
+    \vspace{3mm}
+    
+    \small For large $n$, $G(n, p)$ with $p = m/\binom{n}{2}$ is similar to $G(n, m)$
+\end{slide}
+
+\begin{summary}
+    The Erdős–Rényi model comes in two flavors: $G(n, p)$ (binomial model) 
+    and $G(n, m)$ (uniform model). In $G(n, p)$, each of the $\binom{n}{2}$ 
+    possible edges is included independently with probability $p$. In 
+    $G(n, m)$, we choose exactly $m$ edges uniformly at random from all 
+    possible edges. For large $n$ and appropriate parameter choices, these 
+    models are essentially equivalent. The $G(n, p)$ model is more commonly 
+    used due to its independence properties, which simplify calculations.
+    
+    Both models exhibit remarkable phase transitions as parameters change, 
+    which we'll explore in subsequent slides.
+\end{summary}
+
+\subsection{Other Important Models} % % % % % % % % % % % % % % % % % % % % %
+
+\begin{slide}[other-models]{shrink=35}{Beyond Erdős–Rényi: More Realistic Models}
+    
+    \begin{alertblock}{}
+        Real-world networks often have: high clustering, community structure, 
+        and degree correlations – not captured by simple Erdős–Rényi!
+    \end{alertblock}
+
+    \vspace{3mm}
+    
+            \begin{block}{Configuration Model}
+                \begin{itemize}
+                    \item<1-> Prescribed degree sequence: $d_1, d_2, \dots, d_n$
+                    \item<2-> Random matching of half-edges
+                    \item<3-> Models networks with arbitrary degree distributions
+                    \item<4-> Can generate scale-free networks
+                \end{itemize}
+            \end{block}
+            \begin{block}{Preferential Attachment}
+                \begin{itemize}
+                    \item<5-> Start with small initial graph
+                    \item<6-> Add vertices one by one
+                    \item<7-> Connect to existing vertices with probability 
+                            proportional to their degree
+                    \item<8-> Generates power-law degree distributions
+                \end{itemize}
+            \end{block}
+\end{slide}
+
+\begin{summary}[8]
+    While Erdős–Rényi models are mathematically elegant, they fail to capture 
+    many properties of real-world networks. The Configuration Model allows 
+    arbitrary degree distributions, making it possible to generate networks 
+    with power-law degree sequences (scale-free networks). Preferential 
+    Attachment (Barabási–Albert model) provides a mechanistic explanation 
+    for why power laws arise: "rich get richer" dynamics.
+    
+    Other important models include the Stochastic Block Model (for networks 
+    with community structure), Random Geometric Graphs (for spatial networks), 
+    and Exponential Random Graph Models (statistical models for network data).
+\end{summary}
+
+% ==============================================================================
+% PHASE TRANSITIONS SECTION
+% ==============================================================================
+
+\section{Phase Transitions and Threshold Functions}
+
+\subsection{Connectivity Threshold} % % % % % % % % % % % % % % % % % % % % %
+
+\begin{slide}[connectivity-threshold]{shrink=35}{The Connectivity Phase Transition}
+    
+    \begin{theorem}[Erdős–Rényi, 1959]
+        Let $p = \frac{\log n + c}{n}$ for constant $c$. Then:
+        \[
+        \lim_{n \to \infty} \PP(G(n, p) \text{ is connected}) = e^{-e^{-c}}
+        \]
+    \end{theorem}
+    
+    \vspace{3mm}
+    
+    \begin{itemize}
+	  \item<2-> For $p < (1-\epsilon)\frac{\log n}{n}$: disconnected with high probability (whp, i.e. probability tends to $1$ as $n \to \infty$ disconnected) 
+        \item<3-> For $p > (1+\epsilon)\frac{\log n}{n}$: connected whp
+        \item<4-> At $p \sim \frac{\log n}{n}$: non-trivial probability of both
+    \end{itemize}
+    
+    \vspace{3mm}
+	\begin{center} 
+    \begin{tikzpicture}[scale=0.8, transform shape]
+        \draw[->] (0,0) -- (8,0) node[right] {$p$};
+        \draw[->] (0,0) -- (0,3) node[above] {$\PP(\text{connected})$};
+        
+        \only<2>{
+            \draw[dashed] (2,0) node[below] {$\frac{\log n}{n}$} -- (2,3);
+            \draw[red, thick] (0,0.2) .. controls (1,0.2) and (1.8,0.3) .. (2,1.5);
+        }
+        \only<3>{
+            \draw[dashed] (2,0) node[below] {$\frac{\log n}{n}$} -- (2,3);
+            \draw[red, thick] (0,0.2) .. controls (1,0.2) and (1.8,0.3) .. (2,1.5) .. controls (2.2,2.7) .. (4,2.9);
+        }
+        \only<4>{
+            \draw[dashed] (2,0) node[below] {$\frac{\log n}{n}$} -- (2,3);
+            \draw[red, thick] (0,0.2) .. controls (1,0.2) and (1.8,0.3) .. (2,1.5) .. controls (2.2,2.7) .. (4,2.9);
+			\draw[red, thick] (4,2.9) .. controls (5, 2.95) and (6, 3) .. (6.5, 3);
+		  }
+    \end{tikzpicture}
+	\end{center}
+\end{slide}
+
+\begin{summary}
+    One of the most celebrated results in random graph theory is the sharp 
+    threshold for connectivity. When $p$ scales as $(\log n)/n$, the probability 
+    of connectivity undergoes a phase transition. Specifically, if 
+    $p = (\log n + c)/n$ for constant $c$, then the probability that 
+    $G(n, p)$ is connected approaches $e^{-e^{-c}}$ as $n \to \infty$.
+    
+    This means:
+    \begin{itemize}
+        \item For $p < (1-\epsilon)(\log n)/n$, the graph is disconnected whp
+        \item For $p > (1+\epsilon)(\log n)/n$, the graph is connected whp
+        \item At the threshold $p \sim (\log n)/n$, the probability is strictly 
+              between 0 and 1
+    \end{itemize}
+    
+    The proof uses the method of moments and careful analysis of isolated vertices.
+\end{summary}
+
+\subsection{Giant Component} % % % % % % % % % % % % % % % % % % % % % % % %
+
+\begin{slide}[giant-component]{shrink=35}{The Emergence of a Giant Component}
+
+    
+    \vspace{5mm}
+    
+    \begin{theorem}
+        In $G(n, p)$ with $p = c/n$, $c > 0$ constant:
+        \begin{itemize}
+            \item<1-> If $c < 1$: whp all components have size $O(\log n)$
+            \item<2-> If $c > 1$: whp there exists unique giant component of size $\sim \theta(c)n$
+            \item<3-> Remaining components have size $O(\log n)$
+        \end{itemize}
+    \end{theorem}
+    
+    \vspace{5mm}
+    
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Subcritical ($c < 1$)}
+            
+            \begin{tikzpicture}[scale=0.6]
+                \foreach \i in {1,...,8} {
+                    \pgfmathsetmacro{\x}{rand*2.5}
+                    \pgfmathsetmacro{\y}{rand*2.5}
+                    \foreach \j in {1,...,3} {
+                        \pgfmathsetmacro{\dx}{rand}
+                        \pgfmathsetmacro{\dy}{rand}
+                        \draw[edgecolor] (\x,\y) -- (\x+\dx,\y+\dy);
+                        \draw[vertexcolor, fill=vertexcolor!20] (\x+\dx,\y+\dy) circle (0.15);
+                    }
+                    \draw[vertexcolor, fill=vertexcolor!20] (\x,\y) circle (0.2);
+                }
+            \end{tikzpicture}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Supercritical ($c > 1$)}
+            
+            \begin{tikzpicture}[scale=0.6]
+                % Giant component
+                \foreach \i in {1,...,15} {
+                    \pgfmathsetmacro{\angle}{rand*360}
+                    \pgfmathsetmacro{\dist}{2+rand*2}
+                    \pgfmathsetmacro{\x}{\dist*cos(\angle)}
+                    \pgfmathsetmacro{\y}{\dist*sin(\angle)}
+                    \draw[edgecolor] (0,0) -- (\x,\y);
+                    \draw[vertexcolor, fill=vertexcolor!20] (\x,\y) circle (0.15);
+                }
+                \draw[vertexcolor, fill=vertexcolor!20] (0,0) circle (0.3);
+                % Small components
+                \foreach \i in {1,...,3} {
+                    \pgfmathsetmacro{\x}{2.5+2*rand}
+                    \pgfmathsetmacro{\y}{-1+rand*2.5}
+                    \foreach \j in {1,...,2} {
+                        \pgfmathsetmacro{\dx}{rand}
+                        \pgfmathsetmacro{\dy}{rand}
+                        \draw[edgecolor] (\x,\y) -- (\x+\dx,\y+\dy);
+                        \draw[vertexcolor, fill=vertexcolor!20] (\x+\dx,\y+\dy) circle (0.12);
+                    }
+                    \draw[vertexcolor, fill=vertexcolor!20] (\x,\y) circle (0.15);
+                }
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+    
+    \vspace{3mm}
+    
+    \only<3>{
+        \small $\theta(c)$ is the unique positive solution to $1 - \theta = e^{-c\theta}$
+    }
+\end{slide}
+
+\begin{summary}
+    The emergence of a giant component is another fundamental phase transition 
+    in $G(n, p)$. When $p = c/n$:
+    
+    \begin{itemize}
+        \item \textbf{Subcritical ($c < 1$)}: All components are small (size $O(\log n)$)
+        \item \textbf{Critical ($c = 1$)}: Complex behavior, largest component $\sim n^{2/3}$
+        \item \textbf{Supercritical ($c > 1$)}: Unique giant component containing 
+              a positive fraction $\theta(c)$ of vertices, where $\theta(c)$ solves 
+              $1 - \theta = e^{-c\theta}$
+    \end{itemize}
+    
+    This phase transition has profound implications for network resilience: 
+    removing a small fraction of edges/vertices in the supercritical regime 
+    doesn't destroy connectivity, while in the subcritical regime, the 
+    network easily fragments.
+\end{summary}
+
+% ==============================================================================
+% APPLICATIONS SECTION
+% ==============================================================================
+
+\section{Applications to Real-World Networks}
+
+\subsection{Network Resilience} % % % % % % % % % % % % % % % % % % % % % % %
+
+\begin{slide}[resilience]{shrink=35}{Network Resilience and Percolation}
+    
+    \begin{columns}[T]
+        \begin{column}{0.58\textwidth}
+            \begin{itemize}
+                \item<1-> \textbf{Bond percolation}: Each edge fails independently with probability $1-p$
+                \item<2-> \textbf{Site percolation}: Each vertex fails independently with probability $1-p$
+                \item<3-> Critical probability $p_c$: threshold for giant component existence
+                \item<4-> For Erdős–Rényi: $p_c = 1/n$ for connectivity
+                \item<5-> Real networks often more resilient due to heterogeneous degrees
+            \end{itemize}
+        \end{column}
+        
+        \begin{column}{0.38\textwidth}
+            \centering
+            \only<2->{
+                \begin{tikzpicture}[scale=0.7]
+                    % Initial network
+                    \foreach \i in {1,...,6} {
+                        \pgfmathsetmacro{\angle}{60*\i}
+                        \pgfmathsetmacro{\x}{cos(\angle)}
+                        \pgfmathsetmacro{\y}{sin(\angle)}
+                        \draw[vertexcolor, fill=vertexcolor!20] (\x,\y) circle (0.15);
+                    }
+                    \foreach \i in {1,...,6} {
+                        \pgfmathsetmacro{\anglei}{60*\i}
+                        \pgfmathsetmacro{\xi}{cos(\anglei)}
+                        \pgfmathsetmacro{\yi}{sin(\anglei)}
+                        \pgfmathsetmacro{\j}{mod(\i,6)+1}
+                        \pgfmathsetmacro{\anglej}{60*\j}
+                        \pgfmathsetmacro{\xj}{cos(\anglej)}
+                        \pgfmathsetmacro{\yj}{sin(\anglej)}
+                        \draw[edgecolor] (\xi,\yi) -- (\xj,\yj);
+                    }
+                    
+                    % Failure
+                    \only<3->{
+					  \draw[red, thick, fill=red!20, opacity=0.7] ({cos(60)}, {sin(60)}) circle (0.2);
+					  \draw[red, thick, fill=red!20, opacity=0.7] ({cos(120)}, {sin(120)}) circle (0.2);
+					  \draw[red, thick, fill=red!20, opacity=0.7] ({cos(180)}, {sin(180)}) circle (0.2);
+					  \draw[red, dashed, very thick] ({cos(60)}, {sin(60)}) -- ({cos(120)}, {sin(120)}) -- ({cos(180)}, {sin(180)}) -- cycle;
+                    }
+                \end{tikzpicture}
+            }
+        \end{column}
+    \end{columns}
+    
+    \vspace{5mm}
+    
+    \begin{alertblock}{Implication}<6->
+        Scale-free networks ($p(k) \sim k^{-\gamma}$) are robust to random 
+        failures but vulnerable to targeted attacks on hubs!
+    \end{alertblock}
+\end{slide}
+
+\begin{summary}
+    Percolation theory studies network resilience: what happens when vertices 
+    or edges are randomly removed? In bond percolation, edges fail independently; 
+    in site percolation, vertices fail independently. The critical probability 
+    $p_c$ is the threshold above which a giant component exists.
+    
+    For Erdős–Rényi graphs, $p_c = 1/n$ for connectivity (edges) or 
+    $p_c \sim (\log n)/n$ (vertices). However, real-world networks often 
+    exhibit different resilience patterns:
+    
+    \begin{itemize}
+        \item \textbf{Scale-free networks} (power-law degree distribution): 
+              Robust to random failures but fragile to targeted attacks on high-degree hubs
+        \item \textbf{Small-world networks}: Typically robust due to redundant paths
+        \item \textbf{Regular lattices}: Have higher $p_c$ values, making them less resilient
+    \end{itemize}
+    
+    These insights guide the design of robust infrastructure networks.
+\end{summary}
+
+% Show how to insert previous slides in handout (des)
+% These commands display smaller versions of slides in the handout
+\ShowSlide[0.3\textwidth]{er-models}
+\ShowSlide[0.3\textwidth]{giant-component}
+\ShowSlide[0.3\textwidth]{resilience}
+
+\vspace{4mm}
+
+\begin{slide}[advanced-topics]{shrink=35}{}
+    \centering
+    \Large \textbf{Advanced Topics and Open Problems}
+    
+    \vspace{5mm}
+    
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Current Research Directions}
+                \begin{itemize}
+                    \item<1-> Dynamic random graphs
+                    \item<2-> Random graphs on random surfaces
+                    \item<3-> Higher-order random graphs (simplicial complexes)
+                    \item<4-> Machine learning on random graphs
+                    \item<5-> Extremal problems in random graphs
+                \end{itemize}
+            \end{block}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Open Problems}
+                \begin{itemize}
+                    \item<6-> Precise behavior at criticality
+                    \item<7-> Universality of phase transitions
+                    \item<8-> Geometry of random graphs
+                    \item<9-> Scaling limits and continuum objects
+                    \item<10-> Algorithmic challenges
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    
+    \vspace{5mm}
+    
+    \begin{alertblock}{}<11->
+        Random graph theory continues to be an active area with connections to
+        probability, combinatorics, statistical physics, and computer science!
+    \end{alertblock}
+\end{slide}
+
+\begin{summary}[11]
+    Random graph theory remains a vibrant research area with many open 
+    problems. Some current directions include:
+    
+    \begin{itemize}
+        \item \textbf{Dynamic models}: How do networks evolve over time?
+        \item \textbf{Geometry}: What is the intrinsic geometry of random graphs?
+        \item \textbf{Higher-order structures}: Beyond pairwise interactions (hypergraphs, simplicial complexes)
+        \item \textbf{Algorithms}: Efficient algorithms for large random graphs
+        \item \textbf{Applications}: To machine learning, computational biology, etc.
+    \end{itemize}
+    
+    Key open problems include understanding the precise behavior at critical 
+    points, proving universality of various properties, and developing the 
+    continuum theory of large random graphs.
+\end{summary}
+
+% ==============================================================================
+% CONCLUSION
+% ==============================================================================
+
+\semisection{Conclusion and References} %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{slide}[conclusion]{}{}
+    \centering
+    \Huge \textbf{Thank You!}
+    
+    \vspace{5mm}
+    
+    \Large Questions?
+    
+    \vspace{10mm}
+    
+    \large
+    \begin{tabular}{ll}
+        Email: & example@example.edu \\
+        Slides: & \url{https://example.com} \\
+        Handout: & Contains references and additional notes
+    \end{tabular}
+\end{slide}
+
+\begin{summary}
+    Random graphs provide a rich mathematical framework for understanding 
+    complex networks. From the elegant Erdős–Rényi model to more realistic 
+    models capturing real-world features, the theory offers deep insights 
+    into network structure, dynamics, and resilience.
+    
+    \textbf{Recommended Reading:}
+    \begin{enumerate}
+        \item Bollobás, B. (2001). \textit{Random Graphs}
+        \item Frieze, A. and Karoński, M. (2016). \textit{Introduction to Random Graphs}
+        \item Durrett, R. (2007). \textit{Random Graph Dynamics}
+        \item Newman, M. (2010). \textit{Networks: An Introduction}
+    \end{enumerate}
+    
+    For the adventurous: The original Erdős–Rényi papers from 1959-1961 are 
+    still delightful reading!
+\end{summary}
+
+\mode<article>{
+    % Content that appears ONLY in handouts (des)
+    
+    \newpage
+    \section*{Additional Notes and Exercises}
+    
+    \subsection*{Exercises for Further Practice}
+    
+    \begin{enumerate}
+        \item Prove that in $G(n, p)$ with $p = c\log n/n$, $c > 1$, the graph 
+              is connected with high probability.
+              
+        \item Show that the expected number of triangles in $G(n, p)$ is 
+              $\binom{n}{3}p^3$. What does this tell us about clustering 
+              in Erdős–Rényi graphs?
+              
+        \item Consider the Configuration Model with degree distribution 
+              $p_k = (1-p)^{k-1}p$ (geometric). Find the condition for the 
+              existence of a giant component.
+              
+        \item Simulate $G(n, p)$ for $n=1000$ and various $p$ values. 
+              Plot the size of the largest component vs. $p$.
+    \end{enumerate}
+    
+    \subsection*{Computational Resources}
+    
+    \begin{itemize}
+        \item \texttt{NetworkX} (Python): Comprehensive network analysis library
+        \item \texttt{igraph} (R/Python/C): Fast graph algorithms
+        \item \texttt{Graph-tool} (Python): Efficient graph manipulation
+        \item \texttt{SNAP} (C++): Stanford Network Analysis Platform
+    \end{itemize}
+    
+    \vspace*{\fill}
+    \begin{center}
+        \textit{This handout was automatically generated from the same source as the slides.}
+    \end{center}
+}
+
+% ==============================================================================
+% END OF DOCUMENT
+% ==============================================================================
+\end{document}
