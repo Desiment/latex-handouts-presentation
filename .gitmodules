@@ -1,0 +1,3 @@
+[submodule "deps/luaemptyenv"]
+	path = deps/luaemptyenv
+	url = https://github.com/Desiment/latex-luaemptyenv.git
